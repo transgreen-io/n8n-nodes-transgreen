@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-transgreen",
-  "version": "0.1.2",
-  "description": "Seal documents or bare SHA-256 fingerprints from n8n — RFC 3161 timestamps, inclusion in a daily Merkle root timestamped by a qualified eIDAS trust service, Solana anchoring. Verification is free, public and independent.",
+  "version": "0.2.0",
+  "description": "n8n community node for TransGreen — seal files or bare SHA-256 hashes (RFC 3161 timestamp, daily eIDAS-qualified Merkle root, Solana anchoring) via the TransGreen REST API",
   "keywords": [
     "n8n-community-node-package",
     "n8n",
@@ -17,7 +17,8 @@
   "license": "MIT",
   "homepage": "https://transgreen.io",
   "author": {
-    "name": "TransGreen"
+    "name": "Dorian Floch — Onde",
+    "email": "contact@transgreen.io"
   },
   "repository": {
     "type": "git",
