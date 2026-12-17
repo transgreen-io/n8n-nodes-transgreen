@@ -106,7 +106,7 @@ export class TransGreen implements INodeType {
         displayOptions: { show: { resource: ["document"] } },
         options: [
           {
-            name: "Seal a Document",
+            name: "Seal",
             value: "certifyDocument",
             description:
               "Certify a complete file (n8n binary) — RFC 3161 timestamp, PDF certificate, daily eIDAS-qualified inclusion",
@@ -130,14 +130,14 @@ export class TransGreen implements INodeType {
         displayOptions: { show: { resource: ["certificate"] } },
         options: [
           {
-            name: "Get a Certificate",
+            name: "Get",
             value: "getCertificate",
             description:
               "Retrieve full details of a certificate from your account",
             action: "Get a certificate",
           },
           {
-            name: "List Certificates",
+            name: "List",
             value: "listCertificates",
             description: "List the recent certificates of the account",
             action: "List certificates",
@@ -150,7 +150,7 @@ export class TransGreen implements INodeType {
             action: "Sign the registry",
           },
           {
-            name: "Verify a Certificate",
+            name: "Verify",
             value: "verifyCertificate",
             description:
               "Verify a certificate by its ID (TRV-…) — public access, no account needed",
@@ -405,10 +405,7 @@ export class TransGreen implements INodeType {
           });
           continue;
         }
-        if (error instanceof NodeOperationError || error instanceof NodeApiError) {
-          throw error;
-        }
-        throw new NodeOperationError(this.getNode(), (error as Error).message, { itemIndex: i });
+        throw new NodeOperationError(this.getNode(), error as Error, { itemIndex: i });
       }
     }
 
