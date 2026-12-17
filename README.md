@@ -54,6 +54,7 @@ Tested with n8n 2.29.x self-hosted. Usable as an AI tool in agent workflows.
 
 ## The same engine, open to machines
 
+- REST API: `https://transgreen.io/v1` — the interface this node uses (`POST /v1/seal/document`, `POST /v1/seal/hash`, `GET /v1/certificates/{id}`, `POST /v1/certificates/{id}/rating`, `GET /v1/credits`)
 - MCP endpoint: `https://transgreen.io/mcp` — listed in the official MCP Registry as `io.transgreen/glocal`
 - Trust methodology: [transgreen.io/trust.html](https://transgreen.io/trust.html)
 - Machine-readable documentation: [transgreen.io/llms.txt](https://transgreen.io/llms.txt)
