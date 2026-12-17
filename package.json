@@ -1,0 +1,54 @@
+{
+  "name": "n8n-nodes-transgreen",
+  "version": "0.1.0",
+  "description": "Scellez vos documents et workflows avec un horodatage qualifié eIDAS et un ancrage blockchain — directement depuis n8n. Certify documents with eIDAS-qualified timestamps and blockchain anchoring.",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "transgreen",
+    "eidas",
+    "rfc3161",
+    "timestamp",
+    "blockchain",
+    "proof",
+    "certification",
+    "merkle"
+  ],
+  "license": "MIT",
+  "homepage": "https://transgreen.io",
+  "author": {
+    "name": "TransGreen"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/transgreen-io/n8n-nodes-transgreen.git"
+  },
+  "engines": {
+    "node": ">=18.10"
+  },
+  "scripts": {
+    "build": "tsc && cp nodes/TransGreen/tg-feather.svg dist/nodes/TransGreen/",
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/TransGreenApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/TransGreen/TransGreen.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "n8n-workflow": "^1.48.0",
+    "typescript": "~5.3.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
