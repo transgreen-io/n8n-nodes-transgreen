@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-transgreen",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Seal documents or bare SHA-256 fingerprints from n8n — RFC 3161 timestamps, inclusion in a daily Merkle root timestamped by a qualified eIDAS trust service, Solana anchoring. Verification is free, public and independent.",
   "keywords": [
     "n8n-community-node-package",
