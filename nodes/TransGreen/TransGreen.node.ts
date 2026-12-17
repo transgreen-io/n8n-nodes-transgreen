@@ -405,7 +405,10 @@ export class TransGreen implements INodeType {
           });
           continue;
         }
-        throw error;
+        if (error instanceof NodeOperationError || error instanceof NodeApiError) {
+          throw error;
+        }
+        throw new NodeOperationError(this.getNode(), (error as Error).message, { itemIndex: i });
       }
     }
 
