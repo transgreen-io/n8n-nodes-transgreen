@@ -1,0 +1,35 @@
+name: Publish to npm
+
+# Triggered by pushing a version tag (v*) — e.g. after `npm run release`.
+# Publishes with npm provenance: the package is cryptographically tied
+# to this repository and workflow, as required for n8n node verification.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required for npm provenance (OIDC)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+
+      - run: npm ci
+
+      - run: npm run build --if-present
+
+      # No long-lived token needed once the package is linked to this
+      # repository as a Trusted Publisher in the npm package settings.
+      # Fallback: store a granular npm token as the NPM_TOKEN Actions secret.
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

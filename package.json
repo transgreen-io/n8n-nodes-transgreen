@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-transgreen",
-  "version": "0.1.0",
-  "description": "Scellez vos documents et workflows avec un horodatage qualifié eIDAS et un ancrage blockchain — directement depuis n8n. Certify documents with eIDAS-qualified timestamps and blockchain anchoring.",
+  "version": "0.1.1",
+  "description": "Seal documents or bare SHA-256 fingerprints from n8n — RFC 3161 timestamps, inclusion in a daily Merkle root timestamped by a qualified eIDAS trust service, Solana anchoring. Verification is free, public and independent.",
   "keywords": [
     "n8n-community-node-package",
     "n8n",

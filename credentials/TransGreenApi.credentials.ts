@@ -18,7 +18,7 @@ export class TransGreenApi implements ICredentialType {
 			default: '',
 			required: true,
 			description:
-				'Clé MCP TransGreen (tgk_…) — obtenue en libre-service depuis la miniapp TransVert, section API',
+				'TransGreen MCP key (tgk_…) — self-service from the TransGreen mini-app, API section',
 		},
 	];
 

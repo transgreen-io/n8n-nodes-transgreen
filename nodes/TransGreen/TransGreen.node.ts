@@ -35,14 +35,14 @@ async function mcpCall(
 	if (response?.error) {
 		throw new NodeOperationError(
 			ctx.getNode(),
-			`Erreur MCP ${response.error.code}: ${response.error.message}`,
+			`MCP error ${response.error.code}: ${response.error.message}`,
 			{ itemIndex },
 		);
 	}
 
 	const text = response?.result?.content?.[0]?.text;
 	if (typeof text !== 'string') {
-		throw new NodeOperationError(ctx.getNode(), 'Réponse MCP inattendue — contenu absent', {
+		throw new NodeOperationError(ctx.getNode(), 'Unexpected MCP response — missing content', {
 			itemIndex,
 		});
 	}
@@ -51,13 +51,13 @@ async function mcpCall(
 	try {
 		output = JSON.parse(text) as IDataObject;
 	} catch {
-		throw new NodeOperationError(ctx.getNode(), 'Réponse MCP non JSON', { itemIndex });
+		throw new NodeOperationError(ctx.getNode(), 'Non-JSON MCP response', { itemIndex });
 	}
 
 	if (output.success === false) {
 		throw new NodeOperationError(
 			ctx.getNode(),
-			(output.message as string) || (output.error as string) || 'Erreur TransGreen',
+			(output.message as string) || (output.error as string) || 'TransGreen error',
 			{ itemIndex },
 		);
 	}
@@ -75,7 +75,7 @@ export class TransGreen implements INodeType {
 		usableAsTool: true,
 		subtitle: '={{$parameter["operation"]}}',
 		description:
-			'Scellez documents et données avec horodatage qualifié eIDAS (art. 41-42) et ancrage blockchain quotidien — la preuve européenne en 32 octets',
+			'Seal documents or bare SHA-256 fingerprints — RFC 3161 timestamps, inclusion in a daily Merkle root timestamped by a qualified eIDAS trust service and anchored on Solana. Verification is free and independent.',
 		defaults: {
 			name: 'TransGreen',
 		},
@@ -89,99 +89,99 @@ export class TransGreen implements INodeType {
 		],
 		properties: [
 			{
-				displayName: 'Opération',
+				displayName: 'Operation',
 				name: 'operation',
 				type: 'options',
 				noDataExpression: true,
 				options: [
 					{
-						name: 'Sceller un Document',
+						name: 'Seal a Document',
 						value: 'certifyDocument',
 						description:
-							'Certifie un fichier complet (binaire n8n) — horodatage RFC 3161, certificat PDF, ancrage quotidien eIDAS',
-						action: 'Sceller un document',
+							'Certify a complete file (n8n binary) — RFC 3161 timestamp, PDF certificate, daily eIDAS-qualified inclusion',
+						action: 'Seal a document',
 					},
 					{
-						name: 'Sceller une Empreinte',
+						name: 'Seal a Fingerprint',
 						value: 'certifyHash',
 						description:
-							'Certifie un hash SHA-256 seul — le fichier ne quitte jamais votre infrastructure',
-						action: 'Sceller une empreinte sha 256',
+							'Certify a bare SHA-256 hash — the file never leaves your infrastructure',
+						action: 'Seal a SHA-256 fingerprint',
 					},
 					{
-						name: 'Vérifier un Certificat',
+						name: 'Verify a Certificate',
 						value: 'verifyCertificate',
-						description: 'Vérifie un certificat par son identifiant (TGC-…) — accès public',
-						action: 'Vérifier un certificat',
+						description: 'Verify a certificate by its ID (TRV-…) — public access, no account needed',
+						action: 'Verify a certificate',
 					},
 					{
-						name: 'Consulter un Certificat',
+						name: 'Get a Certificate',
 						value: 'getCertificate',
-						description: 'Récupère le détail complet d\u2019un certificat de votre compte',
-						action: 'Consulter un certificat',
+						description: 'Retrieve full details of a certificate from your account',
+						action: 'Get a certificate',
 					},
 					{
-						name: 'Signer le Registre',
+						name: 'Sign the Registry',
 						value: 'rateService',
 						description:
-							'Dépose un avis scellé dans le registre public — preuve d\u2019usage réel, vérifiable',
-						action: 'Signer le registre',
+							'Seal a usage review into the public registry — verifiable proof of actual use',
+						action: 'Sign the registry',
 					},
 					{
-						name: 'Solde de Crédits',
+						name: 'Credits Balance',
 						value: 'creditsBalance',
-						description: 'Consulte le solde de crédits du compte',
-						action: 'Solde de crédits',
+						description: 'Check the credits balance of the account',
+						action: 'Get credits balance',
 					},
 					{
-						name: 'Lister mes Certificats',
+						name: 'List Certificates',
 						value: 'listCertificates',
-						description: 'Liste les certificats récents du compte',
-						action: 'Lister mes certificats',
+						description: 'List the recent certificates of the account',
+						action: 'List certificates',
 					},
 				],
 				default: 'certifyHash',
 			},
 			// --- certifyHash ---
 			{
-				displayName: 'Empreinte SHA-256',
+				displayName: 'SHA-256 Fingerprint',
 				name: 'sha256',
 				type: 'string',
 				required: true,
 				displayOptions: { show: { operation: ['certifyHash'] } },
 				default: '',
 				placeholder: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-				description: 'Empreinte hexadécimale de 64 caractères du document à sceller',
+				description: '64-character hexadecimal fingerprint of the document to seal',
 			},
 			{
-				displayName: 'Nom du Document',
+				displayName: 'Document Name',
 				name: 'filename',
 				type: 'string',
 				displayOptions: { show: { operation: ['certifyHash'] } },
 				default: '',
-				description: 'Nom indicatif conservé au dossier (jamais le contenu)',
+				description: 'Indicative name kept on record (never the content)',
 			},
 			// --- certifyDocument ---
 			{
-				displayName: 'Propriété Binaire',
+				displayName: 'Binary Property',
 				name: 'binaryPropertyName',
 				type: 'string',
 				required: true,
 				displayOptions: { show: { operation: ['certifyDocument'] } },
 				default: 'data',
-				description: 'Nom de la propriété binaire contenant le fichier à sceller',
+				description: 'Name of the binary property containing the file to seal',
 			},
 			{
-				displayName: 'Nom du Fichier',
+				displayName: 'File Name',
 				name: 'docFilename',
 				type: 'string',
 				displayOptions: { show: { operation: ['certifyDocument'] } },
 				default: '',
-				description: 'Nom du fichier (déduit de la propriété binaire si vide)',
+				description: 'File name (inferred from the binary property if empty)',
 			},
 			// --- verify / get ---
 			{
-				displayName: 'Identifiant du Certificat',
+				displayName: 'Certificate ID',
 				name: 'certId',
 				type: 'string',
 				required: true,
@@ -189,38 +189,38 @@ export class TransGreen implements INodeType {
 					show: { operation: ['verifyCertificate', 'getCertificate', 'rateService'] },
 				},
 				default: '',
-				placeholder: 'TGC-XXXXXXXXXXXX',
+				placeholder: 'TRV-XXXXXXXXXXXX',
 			},
 			// --- rateService ---
 			{
-				displayName: 'Niveau',
+				displayName: 'Level',
 				name: 'level',
 				type: 'options',
 				required: true,
 				displayOptions: { show: { operation: ['rateService'] } },
 				options: [
-					{ name: '🟢 Promesse tenue', value: 'green' },
-					{ name: '🟠 Mitigé', value: 'orange' },
-					{ name: '🔴 Promesse non tenue', value: 'red' },
+					{ name: '🟢 Promise kept', value: 'green' },
+					{ name: '🟠 Mixed', value: 'orange' },
+					{ name: '🔴 Promise broken', value: 'red' },
 				],
 				default: 'green',
 			},
 			{
-				displayName: 'Publier au Registre',
+				displayName: 'Publish to Registry',
 				name: 'publish',
 				type: 'boolean',
 				displayOptions: { show: { operation: ['rateService'] } },
 				default: true,
-				description: 'Rend l\u2019avis visible dans le registre public vérifiable',
+				description: 'Make the review visible in the verifiable public registry',
 			},
 			// --- listCertificates ---
 			{
-				displayName: 'Limite',
+				displayName: 'Limit',
 				name: 'limit',
 				type: 'number',
 				displayOptions: { show: { operation: ['listCertificates'] } },
 				default: 20,
-				description: 'Nombre maximum de certificats retournés',
+				description: 'Maximum number of certificates returned',
 			},
 		],
 	};
@@ -255,7 +255,7 @@ export class TransGreen implements INodeType {
 						if (!binaryData) {
 							throw new NodeOperationError(
 								this.getNode(),
-								`Aucune donnee binaire dans la propriete « ${binaryPropertyName} » — connectez un noeud qui produit un fichier, ou utilisez « Sceller une Empreinte » pour un hash seul`,
+								`No binary data in property "${binaryPropertyName}" — connect a node that outputs a file, or use "Seal a Fingerprint" for a bare hash`,
 								{ itemIndex: i },
 							);
 						}
@@ -305,7 +305,7 @@ export class TransGreen implements INodeType {
 					}
 
 					default:
-						throw new NodeOperationError(this.getNode(), `Opération inconnue: ${operation}`, {
+						throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`, {
 							itemIndex: i,
 						});
 				}
