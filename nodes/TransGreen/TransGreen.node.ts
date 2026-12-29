@@ -58,7 +58,7 @@ export class TransGreen implements INodeType {
   description: INodeTypeDescription = {
     displayName: "TransGreen",
     name: "transGreen",
-    icon: "file:tg-feather.svg",
+    icon: { light: "file:tg-feather.svg", dark: "file:tg-feather-dark.svg" },
     group: ["transform"],
     version: 1,
     usableAsTool: true,
@@ -255,15 +255,24 @@ export class TransGreen implements INodeType {
         description: "Rating level sealed into the public registry",
       },
       {
-        displayName: "Publish to Registry",
-        name: "publish",
-        type: "boolean",
+        displayName: "Options",
+        name: "options",
+        type: "collection",
+        placeholder: "Add Option",
         displayOptions: {
           show: { resource: ["certificate"], operation: ["rateService"] },
         },
-        default: true,
-        description:
-          "Whether to make the review visible in the verifiable public registry",
+        default: {},
+        options: [
+          {
+            displayName: "Publish to Registry",
+            name: "publish",
+            type: "boolean",
+            default: true,
+            description:
+              "Whether to make the review visible in the verifiable public registry",
+          },
+        ],
       },
       {
         displayName: "Limit",
@@ -359,7 +368,12 @@ export class TransGreen implements INodeType {
               this.getNodeParameter("certId", i) as string
             ).trim();
             const level = this.getNodeParameter("level", i) as string;
-            const publish = this.getNodeParameter("publish", i) as boolean;
+            const rateOptions = this.getNodeParameter(
+              "options",
+              i,
+              {},
+            ) as IDataObject;
+            const publish = rateOptions.publish !== false;
             output = await restCall(this, i, {
               method: "POST",
               endpoint: `/certificates/${encodeURIComponent(certId)}/rating`,

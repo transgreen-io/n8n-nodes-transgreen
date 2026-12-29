@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-transgreen",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "description": "n8n community node for TransGreen — seal files or bare SHA-256 hashes (RFC 3161 timestamp, daily eIDAS-qualified Merkle root, Solana anchoring) via the TransGreen REST API",
   "keywords": [
     "n8n-community-node-package",
@@ -28,7 +28,7 @@
     "node": ">=18.10"
   },
   "scripts": {
-    "build": "tsc && cp nodes/TransGreen/tg-feather.svg dist/nodes/TransGreen/",
+    "build": "tsc && cp nodes/TransGreen/tg-feather.svg nodes/TransGreen/tg-feather-dark.svg dist/nodes/TransGreen/",
     "dev": "tsc --watch",
     "prepublishOnly": "npm run build"
   },

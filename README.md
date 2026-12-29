@@ -46,8 +46,52 @@ npm install n8n-nodes-transgreen
 
 ## Credentials
 
-The node authenticates with an API key (`tgk_…`) sent as the `X-API-Key` header. Keys are self-service after email sign-in.
+The node authenticates with an API key (`tgk_…`) sent as the `X-API-Key` header.
 
+### Creating your key
+
+1. Go to [transgreen.io](https://transgreen.io) and sign in with your email — a one-time link is sent to your inbox, no password needed.
+2. Open the **API** section of your account.
+3. Create a key — it starts with `tgk_`. Copy it immediately: it is shown only once.
+4. Keys are free to create. Verification is free for everyone, forever; sealing consumes credits (see pricing on the site).
+
+### Wiring it in n8n
+
+1. In n8n, open **Credentials → Add credential** and search for **TransGreen API**.
+2. Paste the `tgk_…` key into the **API Key** field and save.
+3. n8n tests the credential automatically against `GET /v1/credits` — a green check means the key is live.
+
+## Example workflow — seal a file from disk
+
+A complete, minimal run: read a file, hash it locally, seal the fingerprint. The file itself never leaves your infrastructure.
+
+1. **Read Binary File** node — set *File Path* to `/tmp/contract.pdf`. The file lands in the binary property `data`.
+2. **Crypto** node — *Operation*: `SHA-256`, *Value*: the binary input. This outputs the 64-character hex fingerprint in the item.
+3. **TransGreen** node — configure:
+   - *Resource*: `Document`
+   - *Operation*: `Seal a Fingerprint`
+   - *SHA-256 Fingerprint*: `{{ $json.sha256 }}` (adapt to the output field of your Crypto node)
+   - Optionally, in *Additional Fields → Document Name*: `contract.pdf` — an indicative label only, never the content.
+4. Execute the workflow.
+
+Typical output item:
+
+```json
+{
+  "success": true,
+  "certificate": {
+    "cert_id": "TRV-1A2B3C4D5E6F",
+    "document_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "captured_at": "2026-12-18T14:05:18.331259+00:00",
+    "anchored": true,
+    "solana_tx": "5MsGsyUsDBufVunASbUiwrNS6XJWY5iBKxEivEqSAvRL2sADFfsT7LE4QFN22diWSRqcydg2Qgbt5stjF6J63VaP",
+    "explorer_url": "https://solscan.io/tx/5MsGsyUsDBufVunASbUiwrNS6XJWY5iBKxEivEqSAvRL2sADFfsT7LE4QFN22diWSRqcydg2Qgbt5stjF6J63VaP",
+    "tsa": "rfc3161"
+  }
+}
+```
+
+Anyone can now check the proof — no account, no key — either at `https://transgreen.io/c/TRV-1A2B3C4D5E6F` or with the **Verify** operation of this same node. To seal the complete file instead of its fingerprint, pick *Operation*: `Seal a Document` and point the *Binary Property* at `data` — no Crypto node needed.
 ## Compatibility
 
 Tested with n8n 2.29.x self-hosted. Usable as an AI tool in agent workflows.
