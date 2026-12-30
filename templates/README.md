@@ -16,6 +16,15 @@ Each evening, the workflow:
 
 One seal per day, whatever the volume: 3 documents or 3,000. Any piece remains individually verifiable, forever, by anyone — free, without an account — by recomputing its hash and walking its proof path to the sealed public root.
 
+### Cost model — you hold the key, you hold the root
+
+The workflow runs with **your own TransGreen API key and your own credits**. The economics follow the mathematics:
+
+- Hashing is **local and free** — 3 documents or 3,000, your server does the work, nothing leaves it.
+- Only the **Merkle root** — 32 bytes — is sealed: **1 credit per run**, whatever the batch size. The cost depends on the number of roots, never on the volume of documents.
+- One run per day ≈ **30 credits per month** — a full daily evidence chain for the price of the entry-level credit pack.
+- Your schedule, your folder, your tree: the root is yours, sealed under your account, verifiable by anyone you share the certificate with.
+
 ### Install
 
 1. **Prepare the folders** on your n8n host. n8n v2 restricts file access to `/home/node/.n8n-files` by default:
