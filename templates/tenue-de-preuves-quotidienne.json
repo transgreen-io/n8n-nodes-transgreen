@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Tenue de preuves quotidienne\nChaque soir : hash local des pièces, arbre de Merkle, **1 seul crédit** pour sceller la racine — volume illimité.\n\nLes documents ne quittent jamais l'infrastructure. Le nœud Merkle est autonome : il lit le binaire et calcule les empreintes lui-même.\n\nLe manifeste archivé permet de vérifier chaque pièce des années plus tard, sans nous croire sur parole.",
+        "content": "## Tenue de preuves quotidienne\n\nChaque soir : empreintes SHA-256 calculées **localement**, arbre de Merkle, puis **1 seul crédit** pour sceller la racine — le volume est illimité, 3 pieces ou 3000.\n\n**Installation** : créez les dossiers `incoming` et `archives` sous `/home/node/.n8n-files/` sur votre hôte n8n, attachez votre credential TransGreen sur le nœud de scellement, puis exécutez une fois pour tester avant d'activer.\n\n**Usage** : déposez les pieces du jour dans `incoming`. Le manifeste probatoire est écrit dans `archives` avec le chemin de preuve Merkle de chaque piece.\n\n**Verification** : recalculez l'empreinte d'un fichier (`sha256sum`), remontez son chemin de preuve, comparez a la racine publiee sur la page publique du certificat — verifiable par n'importe qui, gratuitement, sans compte, dans dix ans.\n\n**Important** : videz ou déplacez les pieces après scellement pour ne pas les re-sceller chaque nuit. Les documents ne quittent jamais votre infrastructure — seuls 32 octets voyagent. La preuve atteste existence et intégrité a une date donnee, pas la vérité du contenu.",
         "height": 380,
         "width": 420,
         "color": 4
