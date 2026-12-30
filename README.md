@@ -61,6 +61,10 @@ The node authenticates with an API key (`tgk_…`) sent as the `X-API-Key` heade
 2. Paste the `tgk_…` key into the **API Key** field and save.
 3. n8n tests the credential automatically against `GET /v1/credits` — a green check means the key is live.
 
+## Workflow templates
+
+Ready-to-import workflows live in [`templates/`](templates/) — starting with the **daily evidence log**: seal your entire day of documents with a single Merkle-root seal, files never leaving your server.
+
 ## Example workflow — seal a file from disk
 
 A complete, minimal run: read a file, hash it locally, seal the fingerprint. The file itself never leaves your infrastructure.
