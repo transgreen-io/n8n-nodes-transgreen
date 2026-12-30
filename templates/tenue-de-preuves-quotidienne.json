@@ -41,12 +41,13 @@
     },
     {
       "parameters": {
+        "operation": "read",
         "fileSelector": "/home/node/.n8n-files/incoming/*",
         "options": {}
       },
       "id": "read1",
       "name": "Lire les pièces du jour",
-      "type": "n8n-nodes-base.readBinaryFiles",
+      "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
         40,
@@ -118,12 +119,14 @@
     },
     {
       "parameters": {
+        "operation": "write",
         "fileName": "=/home/node/.n8n-files/archives/manifeste-{{ $('Arbre de Merkle').first().json.date }}.json",
+        "dataPropertyName": "data",
         "options": {}
       },
       "id": "write1",
       "name": "Écrire l'archive",
-      "type": "n8n-nodes-base.writeBinaryFile",
+      "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
         1240,
