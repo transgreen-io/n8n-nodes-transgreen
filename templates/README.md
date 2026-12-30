@@ -2,7 +2,7 @@
 
 Ready-to-import n8n workflows built on the TransGreen node.
 
-## Daily evidence log — `tenue-de-preuves-quotidienne.json`
+## Daily evidence log — `daily-evidence-log.json`
 
 **Prove every document your business produces in a day — with a single daily seal.**
 
@@ -23,7 +23,7 @@ One seal per day, whatever the volume: 3 documents or 3,000. Any piece remains i
    mkdir -p /home/node/.n8n-files/incoming /home/node/.n8n-files/archives
    ```
    (If you self-host in Docker, mount a volume there so the folders survive container recreation — or set `N8N_RESTRICT_FILE_ACCESS_TO` to your own path and adapt the two path parameters in the workflow.)
-2. **Import the workflow**: in n8n, `⋯` menu → *Import from File* → select `tenue-de-preuves-quotidienne.json`.
+2. **Import the workflow**: in n8n, `⋯` menu → *Import from File* → select `daily-evidence-log.json`.
 3. **Attach your TransGreen credential** on the « Sceller la racine » node (API key from [transgreen.io](https://transgreen.io) — sealing costs 1 credit per run).
 4. **Adapt** the schedule (default 23:00) and the folders if needed.
 5. **Activate** the workflow — or test it first with *Execute workflow* and a few files dropped in `incoming/`.
