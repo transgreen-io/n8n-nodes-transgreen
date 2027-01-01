@@ -4,9 +4,9 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Daily evidence log\n\nEvery evening: SHA-256 fingerprints computed **locally**, a Merkle tree, then **a single credit** to seal the root — unlimited volume, 3 documents or 3,000.\n\n**Setup**: create the `incoming` and `archives` folders under `/home/node/.n8n-files/` on your n8n host, attach your TransGreen credential on the sealing node, then run once manually to test before activating.\n\n**Usage**: drop the day's documents into `incoming`. The evidence manifest is written to `archives` with the Merkle proof path of every document.\n\n**Verification**: recompute a file's fingerprint (`sha256sum`), walk its proof path, and compare against the root published on the public certificate page — verifiable by anyone, free, without an account, even years later.\n\n**Important**: clear or move the documents after sealing, otherwise they are sealed again every night. Files never leave your infrastructure — only 32 bytes travel. The proof attests existence and integrity at a given date, not the truth of the content.",
-        "height": 380,
-        "width": 420,
+        "content": "## Daily evidence log — production-grade\n\nEvery evening: SHA-256 fingerprints computed **locally**, a Merkle tree, then **a single credit** to seal the root — unlimited volume, 3 documents or 3,000.\n\n**Setup**: create the `incoming`, `archives` and `processed` folders under `/home/node/.n8n-files/` on your n8n host, attach your TransGreen credential on the sealing node, then run once manually to test before activating.\n\n**Usage**: drop the day's documents into `incoming`. Sealed files are automatically moved to `processed` — no double-sealing, no manual cleanup. The evidence manifest is written to `archives` with the Merkle proof path of every document.\n\n**Empty days are handled**: if the folder is empty, nothing is sealed — a clean log entry is produced instead of a hollow success.\n\n**Failures surface**: if certification fails (network, credential, API), the error branch fires — connect your own notification there.\n\n**Verification**: recompute a file's fingerprint (`sha256sum`), walk its proof path, compare against the root on the public certificate page — verifiable by anyone, free, without an account, even years later.\n\nFiles never leave your infrastructure — only 32 bytes travel. The proof attests existence and integrity at a given date, not the truth of the content.",
+        "height": 460,
+        "width": 440,
         "color": 4
       },
       "id": "note1",
@@ -14,8 +14,24 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -240,
-        -80
+        -260,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Notification hook\n\nCertification failures land here — network down, expired credential, API error. **Connect your own notification node** to this output: email, Telegram, Slack, whatever you already use. The item carries `error_message` and the date.\n\nSilent failure is the enemy of evidence systems: a night that does not seal must never go unnoticed.",
+        "height": 240,
+        "width": 340,
+        "color": 5
+      },
+      "id": "note2",
+      "name": "Error branch — read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        700
       ]
     },
     {
@@ -52,6 +68,39 @@
       "position": [
         40,
         460
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-binary",
+              "leftValue": "={{ $binary.data ? 'yes' : 'no' }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if1",
+      "name": "Documents to seal?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        280,
+        460
       ]
     },
     {
@@ -64,8 +113,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        300,
-        460
+        540,
+        360
       ]
     },
     {
@@ -85,9 +134,10 @@
       "type": "n8n-nodes-transgreen.transGreen",
       "typeVersion": 1,
       "position": [
-        560,
-        460
-      ]
+        780,
+        360
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -99,8 +149,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        800,
-        460
+        1040,
+        280
       ]
     },
     {
@@ -113,8 +163,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        1020,
-        460
+        1260,
+        280
       ]
     },
     {
@@ -129,8 +179,49 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        1240,
+        1480,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=mkdir -p /home/node/.n8n-files/processed && mv /home/node/.n8n-files/incoming/* /home/node/.n8n-files/processed/ 2>/dev/null; echo moved-{{ $('Merkle tree').first().json.leafCount }}-files"
+      },
+      "id": "move1",
+      "name": "Move sealed files to processed",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1700,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Certification failure — formats a clean alert item.\nvar err = $input.first().json;\nvar tree = null;\ntry { tree = $('Merkle tree').first().json; } catch (e) {}\nreturn [{ json: {\n  status: 'certification_failed',\n  date: tree ? tree.date : new Date().toISOString().slice(0, 10),\n  root: tree ? tree.root : null,\n  error_message: err.error ? (err.error.message || String(err.error)) : JSON.stringify(err).slice(0, 300),\n  action: 'Check the credential, the network, the API — a night that does not seal must never go unnoticed.'\n} }];"
+      },
+      "id": "errfmt1",
+      "name": "Format the alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
         460
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Empty day — clean log, nothing sealed, nothing consumed.\nreturn [{ json: {\n  status: 'no_documents',\n  date: new Date().toISOString().slice(0, 10),\n  message: 'Incoming folder empty — nothing sealed tonight, no credit consumed.'\n} }];"
+      },
+      "id": "emptylog1",
+      "name": "Log empty day",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        560
       ]
     }
   ],
@@ -150,7 +241,25 @@
       "main": [
         [
           {
+            "node": "Documents to seal?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Documents to seal?": {
+      "main": [
+        [
+          {
             "node": "Merkle tree",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log empty day",
             "type": "main",
             "index": 0
           }
@@ -176,6 +285,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Format the alert",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -195,6 +311,17 @@
         [
           {
             "node": "Write the archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the archive": {
+      "main": [
+        [
+          {
+            "node": "Move sealed files to processed",
             "type": "main",
             "index": 0
           }
